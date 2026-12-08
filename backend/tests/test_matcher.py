@@ -67,3 +67,15 @@ class EmbeddingTests(unittest.TestCase):
             with patch.object(embeddings, "_load_model", return_value=model):
                 with self.assertRaises(EmbeddingError):
                     get_embedding("resume")
+
+    def test_gemini_and_lexical_fallback_work_without_sentence_transformers(self):
+        with patch.dict(sys.modules, {"sentence_transformers": None}):
+            with patch.object(embeddings, "_model", None):
+                with patch.object(embeddings, "_gemini_embedding", return_value=[0.6, 0.8]) as remote:
+                    self.assertEqual(get_embedding("Python FastAPI"), [0.6, 0.8])
+                    remote.assert_called_once_with("Python FastAPI")
+                with patch.object(embeddings, "_gemini_embedding", return_value=None):
+                    vec_a = get_embedding("Python FastAPI PostgreSQL")
+                    vec_b = get_embedding("Python FastAPI PostgreSQL")
+                    self.assertEqual(len(vec_a), embeddings.EMBEDDING_DIM)
+                    self.assertAlmostEqual(cosine_similarity(vec_a, vec_b), 1.0)

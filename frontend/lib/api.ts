@@ -51,7 +51,10 @@ async function request<T>(path: string, options: RequestInit = {}, timeoutMs = 1
   } catch (error) {
     if (error instanceof ApiError) throw error;
     if (controller.signal.aborted) throw new ApiError(408, "The request timed out. Please try again.");
-    throw new ApiError(0, "Cannot reach the backend. Check that FastAPI is running on port 8002.");
+    const unreachableMessage = API_BASE_URL.includes("127.0.0.1") || API_BASE_URL.includes("localhost")
+      ? "Cannot reach the backend. Check that FastAPI is running on port 8002."
+      : "Cannot reach the backend server. If the server was sleeping, please wait 30-50 seconds and try again.";
+    throw new ApiError(0, unreachableMessage);
   } finally { clearTimeout(timer); }
 }
 export const login = (email: string, password: string) => request<Token>("/api/auth/login", { method: "POST", body: JSON.stringify({ email, password }) });

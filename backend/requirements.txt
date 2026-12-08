@@ -12,6 +12,5 @@ email-validator
 PyMuPDF
 python-multipart
 google-genai
-sentence-transformers
 tzdata>=2025.2
 cryptography>=50,<51
