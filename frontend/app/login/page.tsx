@@ -20,6 +20,7 @@ export default function LoginPage() {
     const params = new URLSearchParams(window.location.search);
     setEmail(params.get("email") || "");
     setRegistered(params.get("registered") === "1");
+    api.wakeBackend();
   }, []);
 
   return (
